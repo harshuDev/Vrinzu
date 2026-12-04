@@ -680,3 +680,17 @@
 .install-back:hover {
   color: #ffffff;
 }
+
+.auth-forgot {
+  justify-self: end;
+  margin-top: -8px;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.auth-gap {
+  margin-top: 24px;
+}

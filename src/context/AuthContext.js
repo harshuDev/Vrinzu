@@ -53,6 +53,13 @@ export function AuthProvider({ children }) {
     if (error) throw error;
   }, []);
 
+  const requestPasswordReset = useCallback(async (email) => {
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
+    if (error) throw error;
+  }, []);
+
   const signOut = useCallback(async () => {
     const { error } = await supabase.auth.signOut();
     if (error) throw error;
@@ -75,8 +82,30 @@ export function AuthProvider({ children }) {
   }, [themePref]);
 
   const value = useMemo(
-    () => ({ session, user, displayName, loading, signIn, signUp, resendConfirmation, signOut, updateProfile }),
-    [session, user, displayName, loading, signIn, signUp, resendConfirmation, signOut, updateProfile]
+    () => ({
+      session,
+      user,
+      displayName,
+      loading,
+      signIn,
+      signUp,
+      resendConfirmation,
+      requestPasswordReset,
+      signOut,
+      updateProfile,
+    }),
+    [
+      session,
+      user,
+      displayName,
+      loading,
+      signIn,
+      signUp,
+      resendConfirmation,
+      requestPasswordReset,
+      signOut,
+      updateProfile,
+    ],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

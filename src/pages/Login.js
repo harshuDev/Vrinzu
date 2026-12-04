@@ -81,6 +81,9 @@ export default function Login() {
             autoComplete="current-password"
           />
         </label>
+        <Link to="/forgot-password" state={{ email: email.trim() }} className="auth-forgot">
+          Forgot password?
+        </Link>
         <button type="submit" className="btn btn-primary btn-block btn-lg" disabled={loading}>
           {loading ? 'Signing in…' : 'Sign In'}
         </button>
