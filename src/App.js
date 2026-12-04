@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { isSupabaseConfigured } from './lib/supabase';
@@ -9,6 +9,8 @@ import SetupNotice from './components/SetupNotice';
 import Landing from './pages/Landing';
 import Welcome from './pages/Welcome';
 import Install from './pages/Install';
+import ForgotPassword from './pages/ForgotPassword';
+import ResetPassword from './pages/ResetPassword';
 import Login from './pages/Login';
 import Signup from './pages/Signup';
 import Home from './pages/Home';
@@ -21,7 +23,8 @@ import Insights from './pages/Insights';
 import Settings from './pages/Settings';
 import NotFound from './pages/NotFound';
 import useMediaQuery from './lib/useMediaQuery';
-import { initialLinkError } from './lib/linkError';
+import { initialLinkError, initialRecovery } from './lib/linkError';
+import { supabase } from './lib/supabase';
 
 const toastOptions = {
   duration: 3500,
@@ -36,11 +39,36 @@ const toastOptions = {
   },
 };
 
-// After a failed email link, go to sign in and explain (instead of a silent redirect).
+// After a failed email link, explain instead of a silent redirect: an expired
+// password-reset link goes to "Forgot password", any other link to sign in.
+// A working reset link always lands on "Choose a new password", even if
+// Supabase sent the person to the home page instead of /reset-password.
 function LinkErrorRedirect() {
   const navigate = useNavigate();
+  const handled = useRef(false);
+
+  // Only once, for the address the app was opened with.
   useEffect(() => {
-    if (initialLinkError) navigate('/login', { replace: true, state: { linkError: initialLinkError.code } });
+    if (handled.current) return;
+    handled.current = true;
+    if (initialLinkError) {
+      const wasReset = window.location.pathname.startsWith('/reset-password');
+      navigate(wasReset ? '/forgot-password' : '/login', {
+        replace: true,
+        state: { linkError: initialLinkError.code },
+      });
+    } else if (initialRecovery && !window.location.pathname.startsWith('/reset-password')) {
+      navigate('/reset-password', { replace: true });
+    }
+  }, [navigate]);
+
+  useEffect(() => {
+    const { data } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'PASSWORD_RECOVERY' && !window.location.pathname.startsWith('/reset-password')) {
+        navigate('/reset-password', { replace: true });
+      }
+    });
+    return () => data.subscription.unsubscribe();
   }, [navigate]);
   return null;
 }
@@ -70,9 +98,11 @@ export default function App() {
       <Routes>
         <Route path="/" element={isPhone ? <PhoneStart /> : <Landing />} />
         <Route path="/install" element={<Install />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
         <Route element={<PublicOnlyRoute />}>
           <Route path="/welcome" element={<Welcome />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/signup" element={<Signup />} />
         </Route>
         <Route element={<ProtectedRoute />}>
