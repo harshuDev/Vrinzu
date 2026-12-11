@@ -45,7 +45,8 @@ export function isEntryEmpty(entry) {
     !entry.content?.trim() &&
     !entry.mood &&
     !(entry.tags && entry.tags.length) &&
-    !(entry.photos && entry.photos.length)
+    !(entry.photos && entry.photos.length) &&
+    !(Array.isArray(entry.decorations) && entry.decorations.length)
   );
 }
 
