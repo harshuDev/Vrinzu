@@ -1,0 +1,833 @@
+/* =====================================================================
+   Sticker Studio — stickers on the page, the picker and the creator
+   ===================================================================== */
+
+/* ---------- Layer over the page ---------- */
+.editor-paper {
+  position: relative;
+}
+
+.sticker-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  /* Stickers may hang off the page edge without making the screen scroll sideways. */
+  overflow-x: clip;
+}
+
+.sticker-item {
+  position: absolute;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: grab;
+  outline: none;
+  transform-origin: 50% 50%;
+}
+
+.sticker-item img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 3px color-mix(in srgb, var(--shadow-ink) 14%, transparent));
+}
+
+.sticker-item.is-dragging {
+  cursor: grabbing;
+}
+
+.sticker-item.is-dragging img {
+  filter: drop-shadow(0 10px 14px color-mix(in srgb, var(--shadow-ink) 22%, transparent));
+}
+
+.sticker-loading,
+.sticker-missing {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-md);
+  color: var(--text-muted);
+}
+
+.sticker-loading {
+  background: color-mix(in srgb, var(--text-muted) 10%, transparent);
+  animation: sticker-pulse 1.2s ease-in-out infinite;
+}
+
+.sticker-missing {
+  border: 1.5px dashed var(--border-strong);
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+}
+
+.sticker-frame {
+  position: absolute;
+  inset: -6px;
+  border: 1.5px dashed var(--ocean-500);
+  border-radius: 10px;
+  pointer-events: none;
+}
+
+.sticker-item:focus-visible .sticker-frame {
+  box-shadow: var(--focus-ring);
+}
+
+.sticker-handle {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 1.5px solid var(--ocean-500);
+  color: var(--ocean-600);
+  box-shadow: var(--shadow-md);
+  touch-action: none;
+}
+
+/* Larger invisible hit area for fingers. */
+.sticker-handle::after {
+  content: '';
+  position: absolute;
+  inset: -10px;
+  border-radius: 50%;
+}
+
+.sticker-rotate {
+  top: -40px;
+  left: 50%;
+  margin-left: -13px;
+  cursor: grab;
+}
+
+.sticker-rotate::before {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 1.5px;
+  height: 9px;
+  background: var(--ocean-500);
+}
+
+.sticker-resize {
+  right: -19px;
+  bottom: -19px;
+  width: 22px;
+  height: 22px;
+  background: var(--ocean-500);
+  border-color: var(--surface);
+  cursor: nwse-resize;
+}
+
+.sticker-actions {
+  position: absolute;
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  transform: translate(-50%, -100%);
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+  pointer-events: auto;
+  animation: pop-in 0.14s ease;
+}
+
+.sticker-actions.is-below {
+  transform: translate(-50%, 0);
+}
+
+.sticker-actions button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+.sticker-actions button:hover,
+.sticker-actions button:focus-visible {
+  background: var(--tint);
+  color: var(--accent-text);
+}
+
+.sticker-actions .sticker-action-danger:hover,
+.sticker-actions .sticker-action-danger:focus-visible {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+@keyframes sticker-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+/* ---------- Picker shell ---------- */
+.sticker-picker-root.is-panel .sticker-picker {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 90;
+  width: 400px;
+  max-width: 100vw;
+  border-left: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+  animation: sticker-slide-in 0.2s ease;
+}
+
+/* The page shifts left so the panel never covers where stickers land. */
+@media (min-width: 769px) {
+  body.sticker-panel-open .app-main {
+    margin-right: 400px;
+    transition: margin-right 0.2s ease;
+  }
+}
+
+.sticker-picker {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  color: var(--text-primary);
+}
+
+.sticker-picker-root.is-sheet .sticker-picker {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 110;
+  height: min(78dvh, 640px);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  box-shadow: var(--shadow-lg);
+  padding-bottom: var(--safe-bottom);
+  animation: sticker-sheet-in 0.22s ease;
+}
+
+.sticker-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 105;
+  background: var(--overlay);
+  animation: fade-in 0.15s ease;
+}
+
+.sticker-sheet-grip {
+  align-self: center;
+  width: 40px;
+  height: 4px;
+  margin-top: 8px;
+  border-radius: 2px;
+  background: var(--border-strong);
+}
+
+.sticker-picker-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 10px 4px 20px;
+}
+
+.sticker-picker-header h2 {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+}
+
+.sticker-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  margin: 6px 16px 4px;
+  padding: 4px;
+  border-radius: var(--radius-full);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+.sticker-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+  border: none;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--text-secondary);
+  font-weight: 600;
+  font-size: 0.88rem;
+  white-space: nowrap;
+}
+
+.sticker-tab.is-selected {
+  background: var(--surface);
+  color: var(--accent-text);
+  box-shadow: var(--shadow-sm);
+}
+
+.sticker-tab:focus-visible,
+.sticker-chip:focus-visible,
+.sticker-tile-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.sticker-picker-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 10px 16px 24px;
+}
+
+/* ---------- Search, chips, sections ---------- */
+.sticker-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 12px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-muted);
+}
+
+.sticker-search:focus-within {
+  border-color: var(--ocean-400);
+  box-shadow: var(--focus-ring);
+}
+
+.sticker-search input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 16px; /* no zoom on iPhone */
+  outline: none;
+}
+
+.sticker-search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.sticker-search button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.sticker-chips {
+  display: flex;
+  gap: 6px;
+  margin: 10px -16px 4px;
+  padding: 2px 16px 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.sticker-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.sticker-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  min-height: 34px;
+  padding: 0 13px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.sticker-chip.is-selected {
+  background: var(--tint);
+  border-color: var(--tint-border);
+  color: var(--accent-text);
+}
+
+.sticker-chip-add {
+  border-style: dashed;
+}
+
+.sticker-section h3 {
+  margin: 14px 2px 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.sticker-empty {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  margin: 32px 8px;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.sticker-hint {
+  margin-top: 6px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Grid ---------- */
+.sticker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+  gap: 6px;
+}
+
+.sticker-tile {
+  position: relative;
+  aspect-ratio: 1;
+}
+
+.sticker-tile-btn {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 8px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  transition:
+    background 0.15s ease,
+    transform 0.15s ease;
+}
+
+.sticker-tile-btn:hover {
+  background: var(--tint);
+}
+
+.sticker-tile-btn:active {
+  transform: scale(0.94);
+}
+
+.sticker-tile-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.sticker-tile-loading,
+.sticker-tile-skeleton {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--text-muted) 12%, transparent);
+  animation: sticker-pulse 1.2s ease-in-out infinite;
+}
+
+.sticker-tile-missing {
+  color: var(--text-muted);
+}
+
+.sticker-tile-fav,
+.sticker-tile-del {
+  position: absolute;
+  top: 2px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  color: var(--text-muted);
+  box-shadow: var(--shadow-sm);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.sticker-tile-fav {
+  right: 2px;
+}
+
+.sticker-tile-del {
+  left: 2px;
+}
+
+.sticker-tile-del:hover {
+  color: var(--danger);
+}
+
+.sticker-tile:hover .sticker-tile-fav,
+.sticker-tile:hover .sticker-tile-del,
+.sticker-tile:focus-within .sticker-tile-fav,
+.sticker-tile:focus-within .sticker-tile-del,
+.sticker-tile-fav.is-on {
+  opacity: 1;
+}
+
+.sticker-tile-fav.is-on {
+  color: #e11d48;
+}
+
+.sticker-tile-fav.is-on svg {
+  fill: currentColor;
+}
+
+/* Touch screens have no hover: keep the small buttons visible. */
+@media (hover: none) {
+  .sticker-tile-fav,
+  .sticker-tile-del {
+    opacity: 0.85;
+  }
+}
+
+/* ---------- Create ---------- */
+.sticker-create {
+  display: grid;
+  gap: 18px;
+}
+
+.sticker-drop {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 36px 20px;
+  border: 1.5px dashed var(--tint-border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+  color: var(--accent-text);
+  text-align: center;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.sticker-drop:hover,
+.sticker-drop.is-over {
+  background: var(--tint);
+  border-color: var(--ocean-400);
+}
+
+.sticker-drop strong {
+  font-size: 1rem;
+  color: var(--text-primary);
+}
+
+.sticker-drop span {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.sticker-create-step {
+  display: grid;
+  gap: 8px;
+}
+
+.sticker-create-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.sticker-create-label .link-btn {
+  min-height: 28px;
+  font-size: 0.82rem;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--accent-text);
+}
+
+.crop-wrap {
+  display: grid;
+  place-items: center;
+  padding: 14px;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+}
+
+.crop-stage {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  line-height: 0;
+  touch-action: none;
+  user-select: none;
+}
+
+.crop-stage img {
+  display: block;
+  max-width: 100%;
+  max-height: 300px;
+  pointer-events: none;
+}
+
+.crop-rect {
+  position: absolute;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 9999px color-mix(in srgb, #000 45%, transparent);
+  cursor: move;
+  touch-action: none;
+  outline: none;
+}
+
+.crop-rect:focus-visible {
+  border-color: var(--ocean-300);
+}
+
+.crop-handle {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 35%);
+  touch-action: none;
+}
+
+.crop-handle::after {
+  content: '';
+  position: absolute;
+  inset: -10px;
+}
+
+.crop-nw {
+  top: -11px;
+  left: -11px;
+  cursor: nwse-resize;
+}
+
+.crop-ne {
+  top: -11px;
+  right: -11px;
+  cursor: nesw-resize;
+}
+
+.crop-sw {
+  bottom: -11px;
+  left: -11px;
+  cursor: nesw-resize;
+}
+
+.crop-se {
+  bottom: -11px;
+  right: -11px;
+  cursor: nwse-resize;
+}
+
+.sticker-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--touch);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sticker-switch input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.sticker-switch-track {
+  position: relative;
+  width: 42px;
+  height: 24px;
+  border-radius: 12px;
+  background: var(--border-strong);
+  transition: background 0.15s ease;
+}
+
+.sticker-switch-track::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.15s ease;
+}
+
+.sticker-switch input:checked + .sticker-switch-track {
+  background: var(--ocean-600);
+}
+
+.sticker-switch input:checked + .sticker-switch-track::after {
+  transform: translateX(18px);
+}
+
+.sticker-switch input:focus-visible + .sticker-switch-track {
+  box-shadow: var(--focus-ring);
+}
+
+.sticker-range {
+  display: grid;
+  grid-template-columns: 80px 1fr;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+}
+
+.sticker-range input {
+  width: 100%;
+  accent-color: var(--ocean-600);
+}
+
+.sticker-outline-options {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  max-width: none;
+}
+
+.sticker-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sticker-swatch {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.sticker-swatch.is-selected {
+  box-shadow: 0 0 0 2px var(--ocean-500);
+}
+
+.sticker-swatch-custom {
+  overflow: hidden;
+  background: conic-gradient(#f87171, #facc15, #4ade80, #38bdf8, #a78bfa, #f472b6, #f87171);
+  cursor: pointer;
+}
+
+.sticker-swatch-custom input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.sticker-preview {
+  display: grid;
+  place-items: center;
+  min-height: 180px;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  /* Checkerboard so see-through parts are obvious. */
+  background-color: #fff;
+  background-image:
+    linear-gradient(45deg, #e9edf2 25%, transparent 25%), linear-gradient(-45deg, #e9edf2 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #e9edf2 75%), linear-gradient(-45deg, transparent 75%, #e9edf2 75%);
+  background-size: 18px 18px;
+  background-position:
+    0 0,
+    0 9px,
+    9px -9px,
+    -9px 0;
+  color: var(--text-muted);
+}
+
+.sticker-preview canvas {
+  max-width: 100%;
+  max-height: 220px;
+  width: auto;
+  height: auto;
+}
+
+.sticker-progress {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.sticker-progress span {
+  display: block;
+  height: 100%;
+  background: var(--ocean-500);
+  transition: width 0.2s ease;
+}
+
+.sticker-create-actions {
+  position: sticky;
+  bottom: -24px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin: 0 -16px -24px;
+  padding: 12px 16px 16px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+
+@media (max-width: 420px) {
+  .sticker-create-actions .btn {
+    flex: 1;
+    padding: 10px 12px;
+  }
+}
+
+@keyframes sticker-slide-in {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}
+
+@keyframes sticker-sheet-in {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sticker-picker,
+  .sticker-actions,
+  .sticker-loading,
+  .sticker-tile-loading,
+  .sticker-tile-skeleton {
+    animation: none !important;
+  }
+}

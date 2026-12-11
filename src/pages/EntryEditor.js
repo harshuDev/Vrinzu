@@ -14,6 +14,7 @@ import {
   Maximize2,
   Minimize2,
   Smile,
+  Sticker,
   Tag,
   Trash2,
   X,
@@ -33,12 +34,18 @@ import { markWroteToday } from '../lib/reminders';
 import { haptic } from '../lib/haptics';
 import { wordCount as countWords } from '../lib/stats';
 import { useAuth } from '../context/AuthContext';
+import useMediaQuery from '../lib/useMediaQuery';
+import StickerLayer from '../components/stickers/StickerLayer';
+import { PAGE_UNITS, createSticker, normalizeDecorations } from '../stickers/model';
+import { pushRecent } from '../stickers/library';
 
 // The formatting editor is a large library, so it loads only when an entry opens.
 const RichEditor = lazy(() => import('../components/RichEditor'));
+// The sticker picker (library, creator) loads the first time it is opened.
+const StickerPicker = lazy(() => import('../components/stickers/StickerPicker'));
 
-const snapshotOf = ({ title, content, contentHtml, mood, tags, photos }) =>
-  JSON.stringify({ title, content, contentHtml, mood, tags, photos });
+const snapshotOf = ({ title, content, contentHtml, mood, tags, photos, decorations }) =>
+  JSON.stringify({ title, content, contentHtml, mood, tags, photos, decorations });
 
 const FOCUS_KEY = 'vrinzu-focus';
 const readFocus = () => {
@@ -93,6 +100,13 @@ export default function EntryEditor({
   const [showTags, setShowTags] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [loadError, setLoadError] = useState(null);
+  // Stickers on the page. False until the stickers migration has been run.
+  const [decorations, setDecorations] = useState([]);
+  const [decorationsSupported, setDecorationsSupported] = useState(false);
+  const [selectedSticker, setSelectedSticker] = useState(null);
+  const [showStickers, setShowStickers] = useState(false);
+  const [stickerExtent, setStickerExtent] = useState(0);
+  const isPhone = useMediaQuery('(max-width: 768px)');
 
   const latestRef = useRef({ title: '', content: '', mood: null, tags: [] });
   const savedSnapshotRef = useRef(null);
@@ -101,6 +115,9 @@ export default function EntryEditor({
   const deletedRef = useRef(false);
   const photosSupportedRef = useRef(false);
   const richSupportedRef = useRef(false);
+  const decorationsSupportedRef = useRef(false);
+  const paperRef = useRef(null);
+  const lastInsertRef = useRef({ src: null, at: 0 });
   const onSavedRef = useRef(onSaved);
   onSavedRef.current = onSaved;
   const onDeletedRef = useRef(onDeleted);
@@ -112,10 +129,11 @@ export default function EntryEditor({
   const goalCelebratedRef = useRef(false);
   const createdAtRef = useRef(null);
 
-  latestRef.current = { title, content, contentHtml, mood, tags, photos };
+  latestRef.current = { title, content, contentHtml, mood, tags, photos, decorations };
   createdAtRef.current = entry?.created_at ?? null;
   photosSupportedRef.current = photosSupported;
   richSupportedRef.current = richSupported;
+  decorationsSupportedRef.current = decorationsSupported;
 
   // ---- Load ---------------------------------------------------------------
   useEffect(() => {
@@ -139,6 +157,7 @@ export default function EntryEditor({
             mood: data.mood ?? null,
             tags: data.tags ?? [],
             photos: data.photos ?? [],
+            decorations: normalizeDecorations(data.decorations),
           };
           // Changes written offline (and not yet synced) win over the server copy.
           const draft = readDraft(entryId, data.updated_at);
@@ -152,6 +171,9 @@ export default function EntryEditor({
           setTags(initial.tags);
           setPhotos(initial.photos);
           setPhotosSupported(Array.isArray(data.photos));
+          setDecorations(normalizeDecorations(initial.decorations));
+          setDecorationsSupported(Array.isArray(data.decorations));
+          setSelectedSticker(null);
           savedSnapshotRef.current = snapshotOf(server);
           latestRef.current = initial;
           loadedRef.current = true;
@@ -179,6 +201,7 @@ export default function EntryEditor({
       const fields = { title: values.title, content: values.content, mood: values.mood, tags: values.tags };
       if (photosSupportedRef.current) fields.photos = values.photos;
       if (richSupportedRef.current) fields.content_html = values.contentHtml || null;
+      if (decorationsSupportedRef.current) fields.decorations = values.decorations;
       const { error } = await supabase.from('entries').update(fields).eq('id', entryId);
 
       if (error) {
@@ -204,11 +227,13 @@ export default function EntryEditor({
   // Autosave 1.5s after the last change.
   useEffect(() => {
     if (!loadedRef.current) return undefined;
-    if (snapshotOf({ title, content, contentHtml, mood, tags, photos }) === savedSnapshotRef.current) return undefined;
+    if (snapshotOf({ title, content, contentHtml, mood, tags, photos, decorations }) === savedSnapshotRef.current) {
+      return undefined;
+    }
     setStatus((s) => (s === 'saving' ? s : 'unsaved'));
     const timer = setTimeout(save, AUTOSAVE_DELAY);
     return () => clearTimeout(timer);
-  }, [title, content, contentHtml, mood, tags, photos, save]);
+  }, [title, content, contentHtml, mood, tags, photos, decorations, save]);
 
   // On leaving the page: flush pending changes, or discard the entry if it was never written in.
   useEffect(() => {
@@ -379,6 +404,45 @@ export default function EntryEditor({
     setPhotos((p) => p.filter((x) => x !== path));
     removePhotos([path]).catch(() => {});
   };
+
+  // ---- Stickers -----------------------------------------------------------
+  // Computers: the page moves aside for the sticker panel instead of being covered.
+  useEffect(() => {
+    const open = showStickers && !isPhone;
+    document.body.classList.toggle('sticker-panel-open', open);
+    return () => document.body.classList.remove('sticker-panel-open');
+  }, [showStickers, isPhone]);
+
+  const closeStickers = useCallback(() => setShowStickers(false), []);
+
+  // New stickers land in the middle of the part of the page you can see.
+  const handleInsertSticker = useCallback(
+    (item) => {
+      const now = Date.now();
+      if (lastInsertRef.current.src === item.src && now - lastInsertRef.current.at < 600) return; // double tap
+      lastInsertRef.current = { src: item.src, at: now };
+      const paper = paperRef.current;
+      if (!paper) return;
+      const rect = paper.getBoundingClientRect();
+      const scale = rect.width / PAGE_UNITS || 1;
+      const top = Math.max(rect.top, 72);
+      const bottom = Math.min(rect.bottom, window.innerHeight);
+      const midPx = bottom > top ? (top + bottom) / 2 - rect.top : rect.height / 2;
+      const current = latestRef.current.decorations;
+      const n = current.length;
+      const sticker = createSticker(
+        item,
+        { cx: PAGE_UNITS / 2 + ((n % 5) - 2) * 26, cy: midPx / scale + ((n % 3) - 1) * 22 },
+        current,
+      );
+      setDecorations((list) => [...list, sticker]);
+      setSelectedSticker(sticker.id);
+      pushRecent(user.id, { src: item.src, alt: item.alt, aspect: item.aspect });
+      haptic();
+      if (isPhone) setShowStickers(false);
+    },
+    [isPhone, user.id],
+  );
 
   // ---- Date ---------------------------------------------------------------
   const handleDateChange = async (e) => {
@@ -572,6 +636,21 @@ export default function EntryEditor({
             </>
           )}
 
+          {decorationsSupported && (
+            <button
+              type="button"
+              className={`toolbar-btn${showStickers || decorations.length ? ' has-value' : ''}`}
+              onClick={() => setShowStickers((v) => !v)}
+              aria-expanded={showStickers}
+              aria-haspopup="dialog"
+              aria-label="Stickers"
+              title="Add stickers"
+            >
+              <Sticker size={20} />
+              <span className="toolbar-btn-label">Stickers</span>
+            </button>
+          )}
+
           <button
             type="button"
             className={`toolbar-btn${showTags || tags.length ? ' has-value' : ''}`}
@@ -631,7 +710,11 @@ export default function EntryEditor({
         </div>
       )}
 
-      <div className={`editor-paper font-${journal?.font || 'sans'} paper-${journal?.paper || 'plain'}`}>
+      <div
+        ref={paperRef}
+        className={`editor-paper font-${journal?.font || 'sans'} paper-${journal?.paper || 'plain'}`}
+        style={stickerExtent ? { minHeight: stickerExtent + 48 } : undefined}
+      >
         <label className="entry-date-picker" title="Change the date and time">
           <CalendarClock size={16} />
           <time dateTime={entry.created_at}>
@@ -698,6 +781,16 @@ export default function EntryEditor({
           />
         )}
 
+        {decorationsSupported && (
+          <StickerLayer
+            items={decorations}
+            onChange={setDecorations}
+            selectedId={selectedSticker}
+            onSelect={setSelectedSticker}
+            onExtent={setStickerExtent}
+          />
+        )}
+
         <div className="editor-footer">
           <span>
             {wordCount} {wordCount === 1 ? 'word' : 'words'}
@@ -717,6 +810,12 @@ export default function EntryEditor({
           )}
         </div>
       </div>
+
+      {showStickers && (
+        <Suspense fallback={null}>
+          <StickerPicker onInsert={handleInsertSticker} onClose={closeStickers} isPhone={isPhone} />
+        </Suspense>
+      )}
 
       {confirmDelete && (
         <ConfirmDialog

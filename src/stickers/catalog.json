@@ -1,0 +1,555 @@
+{
+  "version": 1,
+  "categories": [
+    {
+      "id": "cute",
+      "label": "Cute"
+    },
+    {
+      "id": "love",
+      "label": "Love & Relationships"
+    },
+    {
+      "id": "emotions",
+      "label": "Emotions & Moods"
+    },
+    {
+      "id": "nature",
+      "label": "Nature & Flowers"
+    },
+    {
+      "id": "food",
+      "label": "Food & Coffee"
+    },
+    {
+      "id": "travel",
+      "label": "Travel & Adventure"
+    },
+    {
+      "id": "celebration",
+      "label": "Celebration"
+    },
+    {
+      "id": "lifestyle",
+      "label": "Lifestyle"
+    },
+    {
+      "id": "animals",
+      "label": "Animals"
+    },
+    {
+      "id": "decorative",
+      "label": "Decorative Elements"
+    },
+    {
+      "id": "text",
+      "label": "Text & Quotes"
+    }
+  ],
+  "stickers": [
+    {
+      "id": "happy-cloud",
+      "name": "Happy cloud",
+      "category": "cute",
+      "keywords": "cloud sky smile kawaii weather"
+    },
+    {
+      "id": "smiley-star",
+      "name": "Smiley star",
+      "category": "cute",
+      "keywords": "star smile kawaii yellow sparkle"
+    },
+    {
+      "id": "heart-buddy",
+      "name": "Heart buddy",
+      "category": "cute",
+      "keywords": "heart smile kawaii pink love"
+    },
+    {
+      "id": "rainbow",
+      "name": "Rainbow",
+      "category": "cute",
+      "keywords": "rainbow colours hope sky"
+    },
+    {
+      "id": "mushroom",
+      "name": "Little mushroom",
+      "category": "cute",
+      "keywords": "mushroom forest cute toadstool"
+    },
+    {
+      "id": "vrinzu-fish",
+      "name": "Vrinzu fish",
+      "category": "cute",
+      "keywords": "vrinzu fish mascot logo blue"
+    },
+    {
+      "id": "vrinzu-fish-winter",
+      "name": "Winter fish",
+      "category": "cute",
+      "keywords": "vrinzu fish winter hat scarf snow mascot"
+    },
+    {
+      "id": "heart-red",
+      "name": "Red heart",
+      "category": "love",
+      "keywords": "heart love red romance"
+    },
+    {
+      "id": "hearts-pair",
+      "name": "Two hearts",
+      "category": "love",
+      "keywords": "hearts couple love pair pink"
+    },
+    {
+      "id": "love-letter",
+      "name": "Love letter",
+      "category": "love",
+      "keywords": "letter envelope mail love note"
+    },
+    {
+      "id": "heart-arrow",
+      "name": "Cupid arrow",
+      "category": "love",
+      "keywords": "heart arrow cupid crush valentine"
+    },
+    {
+      "id": "rose",
+      "name": "Rose",
+      "category": "love",
+      "keywords": "rose flower red romance love"
+    },
+    {
+      "id": "heart-balloon",
+      "name": "Heart balloon",
+      "category": "love",
+      "keywords": "heart balloon love float"
+    },
+    {
+      "id": "face-happy",
+      "name": "Happy",
+      "category": "emotions",
+      "keywords": "happy joy smile glad good"
+    },
+    {
+      "id": "face-laughing",
+      "name": "Laughing",
+      "category": "emotions",
+      "keywords": "laugh lol funny joy"
+    },
+    {
+      "id": "face-in-love",
+      "name": "In love",
+      "category": "emotions",
+      "keywords": "love crush heart eyes adore"
+    },
+    {
+      "id": "face-calm",
+      "name": "Calm",
+      "category": "emotions",
+      "keywords": "calm peace relaxed content"
+    },
+    {
+      "id": "face-sad",
+      "name": "Sad",
+      "category": "emotions",
+      "keywords": "sad down blue unhappy cry"
+    },
+    {
+      "id": "face-angry",
+      "name": "Angry",
+      "category": "emotions",
+      "keywords": "angry mad annoyed upset"
+    },
+    {
+      "id": "face-sleepy",
+      "name": "Sleepy",
+      "category": "emotions",
+      "keywords": "sleepy tired zzz rest bed"
+    },
+    {
+      "id": "face-surprised",
+      "name": "Surprised",
+      "category": "emotions",
+      "keywords": "surprised wow shock omg"
+    },
+    {
+      "id": "face-silly",
+      "name": "Silly",
+      "category": "emotions",
+      "keywords": "silly playful tongue fun"
+    },
+    {
+      "id": "sunflower",
+      "name": "Sunflower",
+      "category": "nature",
+      "keywords": "sunflower flower yellow summer"
+    },
+    {
+      "id": "tulip",
+      "name": "Tulip",
+      "category": "nature",
+      "keywords": "tulip flower spring pink"
+    },
+    {
+      "id": "cherry-blossom",
+      "name": "Cherry blossom",
+      "category": "nature",
+      "keywords": "cherry blossom sakura spring flower pink"
+    },
+    {
+      "id": "monstera",
+      "name": "Leaf",
+      "category": "nature",
+      "keywords": "leaf monstera plant green nature"
+    },
+    {
+      "id": "cactus",
+      "name": "Cactus",
+      "category": "nature",
+      "keywords": "cactus plant desert succulent pot"
+    },
+    {
+      "id": "sun",
+      "name": "Sunshine",
+      "category": "nature",
+      "keywords": "sun sunny summer weather warm"
+    },
+    {
+      "id": "moon-stars",
+      "name": "Moon & stars",
+      "category": "nature",
+      "keywords": "moon night stars sleep dream"
+    },
+    {
+      "id": "rain-cloud",
+      "name": "Rainy day",
+      "category": "nature",
+      "keywords": "rain cloud weather rainy drops"
+    },
+    {
+      "id": "coffee-cup",
+      "name": "Coffee",
+      "category": "food",
+      "keywords": "coffee latte cup cafe morning tea"
+    },
+    {
+      "id": "boba",
+      "name": "Bubble tea",
+      "category": "food",
+      "keywords": "boba bubble tea milk tea drink"
+    },
+    {
+      "id": "croissant",
+      "name": "Croissant",
+      "category": "food",
+      "keywords": "croissant bakery breakfast pastry french"
+    },
+    {
+      "id": "cake-slice",
+      "name": "Cake slice",
+      "category": "food",
+      "keywords": "cake slice dessert sweet treat"
+    },
+    {
+      "id": "donut",
+      "name": "Donut",
+      "category": "food",
+      "keywords": "donut doughnut sweet sprinkles treat"
+    },
+    {
+      "id": "strawberry",
+      "name": "Strawberry",
+      "category": "food",
+      "keywords": "strawberry fruit berry red summer"
+    },
+    {
+      "id": "ice-cream",
+      "name": "Ice cream",
+      "category": "food",
+      "keywords": "ice cream cone summer dessert sweet"
+    },
+    {
+      "id": "airplane",
+      "name": "Airplane",
+      "category": "travel",
+      "keywords": "airplane plane flight trip travel holiday"
+    },
+    {
+      "id": "suitcase",
+      "name": "Suitcase",
+      "category": "travel",
+      "keywords": "suitcase luggage trip travel holiday packing"
+    },
+    {
+      "id": "map-pin",
+      "name": "Map pin",
+      "category": "travel",
+      "keywords": "map pin location place travel here"
+    },
+    {
+      "id": "camera",
+      "name": "Camera",
+      "category": "travel",
+      "keywords": "camera photo picture memories travel"
+    },
+    {
+      "id": "mountains",
+      "name": "Mountains",
+      "category": "travel",
+      "keywords": "mountains hiking adventure outdoors nature"
+    },
+    {
+      "id": "compass",
+      "name": "Compass",
+      "category": "travel",
+      "keywords": "compass explore direction adventure north"
+    },
+    {
+      "id": "hot-air-balloon",
+      "name": "Hot air balloon",
+      "category": "travel",
+      "keywords": "hot air balloon sky adventure fly"
+    },
+    {
+      "id": "balloons",
+      "name": "Balloons",
+      "category": "celebration",
+      "keywords": "balloons party birthday celebrate fun"
+    },
+    {
+      "id": "gift",
+      "name": "Gift",
+      "category": "celebration",
+      "keywords": "gift present birthday surprise party"
+    },
+    {
+      "id": "party-hat",
+      "name": "Party hat",
+      "category": "celebration",
+      "keywords": "party hat birthday celebrate"
+    },
+    {
+      "id": "confetti",
+      "name": "Confetti",
+      "category": "celebration",
+      "keywords": "confetti party popper celebrate yay"
+    },
+    {
+      "id": "birthday-cake",
+      "name": "Birthday cake",
+      "category": "celebration",
+      "keywords": "birthday cake candles celebrate party"
+    },
+    {
+      "id": "firework",
+      "name": "Fireworks",
+      "category": "celebration",
+      "keywords": "fireworks new year celebrate sparkle night"
+    },
+    {
+      "id": "books",
+      "name": "Books",
+      "category": "lifestyle",
+      "keywords": "books reading study library"
+    },
+    {
+      "id": "headphones",
+      "name": "Headphones",
+      "category": "lifestyle",
+      "keywords": "headphones music listen song playlist"
+    },
+    {
+      "id": "potted-plant",
+      "name": "Potted plant",
+      "category": "lifestyle",
+      "keywords": "plant pot home green leaves"
+    },
+    {
+      "id": "candle",
+      "name": "Candle",
+      "category": "lifestyle",
+      "keywords": "candle cozy hygge relax calm"
+    },
+    {
+      "id": "laptop",
+      "name": "Laptop",
+      "category": "lifestyle",
+      "keywords": "laptop work study computer"
+    },
+    {
+      "id": "journal-pen",
+      "name": "Journal & pen",
+      "category": "lifestyle",
+      "keywords": "journal diary notebook pen writing"
+    },
+    {
+      "id": "self-care-bath",
+      "name": "Bath time",
+      "category": "lifestyle",
+      "keywords": "bath relax self care bubbles spa"
+    },
+    {
+      "id": "cat",
+      "name": "Cat",
+      "category": "animals",
+      "keywords": "cat kitty kitten pet meow"
+    },
+    {
+      "id": "dog",
+      "name": "Puppy",
+      "category": "animals",
+      "keywords": "dog puppy pet woof doggo"
+    },
+    {
+      "id": "bunny",
+      "name": "Bunny",
+      "category": "animals",
+      "keywords": "bunny rabbit easter cute"
+    },
+    {
+      "id": "bear",
+      "name": "Little bear",
+      "category": "animals",
+      "keywords": "bear teddy cute brown"
+    },
+    {
+      "id": "duck",
+      "name": "Duckling",
+      "category": "animals",
+      "keywords": "duck duckling bird yellow"
+    },
+    {
+      "id": "frog",
+      "name": "Froggy",
+      "category": "animals",
+      "keywords": "frog green pond cute"
+    },
+    {
+      "id": "butterfly",
+      "name": "Butterfly",
+      "category": "animals",
+      "keywords": "butterfly spring garden wings"
+    },
+    {
+      "id": "penguin",
+      "name": "Penguin",
+      "category": "animals",
+      "keywords": "penguin winter snow cold cute"
+    },
+    {
+      "id": "sparkles",
+      "name": "Sparkles",
+      "category": "decorative",
+      "keywords": "sparkle sparkles shine magic stars"
+    },
+    {
+      "id": "gold-star",
+      "name": "Gold star",
+      "category": "decorative",
+      "keywords": "star gold achievement reward good"
+    },
+    {
+      "id": "washi-pink",
+      "name": "Washi tape (pink)",
+      "category": "decorative",
+      "keywords": "washi tape pink stripes scrapbook"
+    },
+    {
+      "id": "washi-mint",
+      "name": "Washi tape (mint)",
+      "category": "decorative",
+      "keywords": "washi tape mint dots scrapbook"
+    },
+    {
+      "id": "ribbon-bow",
+      "name": "Ribbon bow",
+      "category": "decorative",
+      "keywords": "ribbon bow pretty gift decoration"
+    },
+    {
+      "id": "label-scallop",
+      "name": "Blank label",
+      "category": "decorative",
+      "keywords": "label tag blank scallop frame note"
+    },
+    {
+      "id": "paperclip",
+      "name": "Paperclip",
+      "category": "decorative",
+      "keywords": "paperclip clip office scrapbook"
+    },
+    {
+      "id": "doodle-arrow",
+      "name": "Doodle arrow",
+      "category": "decorative",
+      "keywords": "arrow doodle point hand drawn"
+    },
+    {
+      "id": "doodle-flower",
+      "name": "Doodle flower",
+      "category": "decorative",
+      "keywords": "flower doodle hand drawn daisy"
+    },
+    {
+      "id": "text-today",
+      "name": "Today",
+      "category": "text",
+      "keywords": "today date day words quote text"
+    },
+    {
+      "id": "text-good-vibes",
+      "name": "Good vibes",
+      "category": "text",
+      "keywords": "good vibes positive happy words quote text"
+    },
+    {
+      "id": "text-thank-you",
+      "name": "Thank you",
+      "category": "text",
+      "keywords": "thank you thanks grateful gratitude words quote text"
+    },
+    {
+      "id": "text-me-time",
+      "name": "Me time",
+      "category": "text",
+      "keywords": "me time self care relax words quote text"
+    },
+    {
+      "id": "text-hello",
+      "name": "Hello!",
+      "category": "text",
+      "keywords": "hello hi greeting words quote text"
+    },
+    {
+      "id": "text-love-you",
+      "name": "Love you",
+      "category": "text",
+      "keywords": "love you romance heart words quote text"
+    },
+    {
+      "id": "text-self-care",
+      "name": "Self care",
+      "category": "text",
+      "keywords": "self care wellness rest words quote text"
+    },
+    {
+      "id": "text-dear-diary",
+      "name": "Dear diary",
+      "category": "text",
+      "keywords": "dear diary journal writing words quote text"
+    },
+    {
+      "id": "text-xoxo",
+      "name": "XOXO",
+      "category": "text",
+      "keywords": "xoxo hugs kisses love words quote text"
+    },
+    {
+      "id": "text-yay",
+      "name": "Yay!",
+      "category": "text",
+      "keywords": "yay happy celebrate win words quote text"
+    }
+  ]
+}
